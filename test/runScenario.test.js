@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateScenarioReferences, matchesExpectation } from "../src/lib/runScenario.js";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { validateScenarioReferences, matchesExpectation, runScenario } from "../src/lib/runScenario.js";
 
 const accounts = { alice: { publicKey: "GALICE" }, bob: { publicKey: "GBOB" } };
 const contracts = { token: { contractId: "CTOKEN" } };
@@ -67,3 +70,46 @@ test("matchesExpectation falls back to a plain string compare for non-JSON outpu
 test("matchesExpectation rejects an actually wrong value", () => {
   assert.equal(matchesExpectation('"100"', "200"), false);
 });
+
+test(
+  "runScenario returns durationMs for passing, mismatched and failing steps",
+  { skip: process.platform === "win32" && "the fake soroban is a shell script" },
+  async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "soroban-duration-test-"));
+    const originalCwd = process.cwd();
+    const originalPath = process.env.PATH;
+    const write = (name, data) => fs.writeFileSync(path.join(dir, name), JSON.stringify(data));
+    try {
+      fs.mkdirSync(path.join(dir, ".sandbox"));
+      write(".sandbox/state.json", { running: true, rpcUrl: "http://localhost:8000", networkPassphrase: "Test" });
+      write(".sandbox/accounts.json", { alice: { publicKey: "GALICE", secret: "SALICESECRET" } });
+      write(".sandbox/contracts.json", contracts);
+      const step = { contract: "token", as: "alice", method: "balance" };
+      write("scenario.json", {
+        steps: [
+          { ...step, label: "passes", expect: "100" },
+          { ...step, label: "mismatch", expect: "200" },
+          { ...step, label: "fails", method: "boom" },
+        ],
+      });
+      // Takes at least 50 ms, and fails when the method is `boom`.
+      const script = '#!/bin/sh\nsleep 0.05\ncase "$*" in *boom*) exit 1 ;; esac\necho 100\n';
+      fs.writeFileSync(path.join(dir, "soroban"), script, { mode: 0o755 });
+      process.env.PATH = `${dir}${path.delimiter}${originalPath}`;
+      process.chdir(dir);
+
+      const { results } = await runScenario("scenario.json");
+
+      assert.deepEqual(results.map((r) => r.ok), [true, false, false]);
+      for (const r of results) {
+        assert.equal(typeof r.durationMs, "number", r.label);
+        // Allow for timer rounding, but catch a value that is never measured.
+        assert.ok(r.durationMs >= 40, `${r.label}: ${r.durationMs}`);
+      }
+    } finally {
+      process.env.PATH = originalPath;
+      process.chdir(originalCwd);
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+);
