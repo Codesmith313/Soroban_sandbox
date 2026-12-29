@@ -90,3 +90,12 @@ test("warnIfSandboxDirNotGitignored warns when the .sandbox entry is commented o
     assert.equal((await captureWarnings(t, dir)).length, 1);
   });
 });
+
+test("warnIfSandboxDirNotGitignored tells the user what to add and why", async (t) => {
+  await withTmpDir(async (dir) => {
+    const [message] = await captureWarnings(t, dir);
+    assert.match(message, /"\.sandbox" is not in \.gitignore/);
+    assert.match(message, /secret keys/);
+    assert.match(message, /add "\.sandbox\/" to your \.gitignore/);
+  });
+});
