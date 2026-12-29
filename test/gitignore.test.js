@@ -112,3 +112,13 @@ test("warnIfSandboxDirNotGitignored is not silenced by quiet mode", async (t) =>
     assert.equal(warn.mock.callCount(), 1);
   });
 });
+
+test("warnIfSandboxDirNotGitignored checks the current directory by default", async (t) => {
+  await withTmpDir(async (dir) => {
+    fs.writeFileSync(path.join(dir, ".gitignore"), ".sandbox/\n");
+    t.mock.method(process, "cwd", () => dir);
+    const warn = t.mock.method(console, "warn", () => {});
+    await warnIfSandboxDirNotGitignored();
+    assert.equal(warn.mock.callCount(), 0);
+  });
+});
