@@ -74,3 +74,12 @@ test("warnIfSandboxDirNotGitignored stays silent when .sandbox/ is ignored", asy
     assert.deepEqual(await captureWarnings(t, dir), []);
   });
 });
+
+for (const line of [".sandbox", "/.sandbox", "/.sandbox/", ".sandbox/**", ".sandbox/*"]) {
+  test(`warnIfSandboxDirNotGitignored stays silent for gitignore entry "${line}"`, async (t) => {
+    await withTmpDir(async (dir) => {
+      fs.writeFileSync(path.join(dir, ".gitignore"), `${line}\n`);
+      assert.deepEqual(await captureWarnings(t, dir), []);
+    });
+  });
+}
