@@ -3,7 +3,15 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { isSandboxDirGitignored } from "../src/lib/gitignore.js";
+import { isSandboxDirGitignored, warnIfSandboxDirNotGitignored } from "../src/lib/gitignore.js";
+
+// Runs warnIfSandboxDirNotGitignored with console.warn replaced, and returns
+// the messages it would have printed.
+async function captureWarnings(t, dir) {
+  const warn = t.mock.method(console, "warn", () => {});
+  await warnIfSandboxDirNotGitignored(dir);
+  return warn.mock.calls.map((call) => call.arguments.join(" "));
+}
 
 async function withTmpDir(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "soroban-gitignore-test-"));
@@ -43,5 +51,12 @@ test("isSandboxDirGitignored ignores commented-out entries", async () => {
   await withTmpDir(async (dir) => {
     fs.writeFileSync(path.join(dir, ".gitignore"), "# .sandbox/\n");
     assert.equal(await isSandboxDirGitignored(dir), false);
+  });
+});
+
+test("warnIfSandboxDirNotGitignored warns when there is no .gitignore", async (t) => {
+  await withTmpDir(async (dir) => {
+    const warnings = await captureWarnings(t, dir);
+    assert.equal(warnings.length, 1);
   });
 });
