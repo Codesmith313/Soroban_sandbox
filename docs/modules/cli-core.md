@@ -7,7 +7,7 @@
 - `src/commands/status.js` — `getStatus`, `statusCommand`
 - `src/commands/logs.js` — `buildLogsArgs`, `logsCommand`
 - `src/commands/reset.js` — `resetCommand` (`--dry-run` support)
-- `src/commands/completion.js` — `COMMAND_NAMES`, `generateBashCompletion`, `generateZshCompletion`, `generatePowerShellCompletion`, `completionCommand`
+- `src/commands/completion.js` — `COMMAND_NAMES`, `generateBashCompletion`, `generateZshCompletion`, `generatePowerShellCompletion`, `generateFishCompletion`, `completionCommand`
 - `src/lib/logger.js` — `createLogger({ quiet })`
 - `src/lib/shell.js` — `run`, `commandExists`, `killActiveChildren`, `redactArgs`, `redactText`
 - `src/lib/shutdown.js` — `registerShutdownHandler`, `_resetForTests`

@@ -104,7 +104,7 @@ Open `http://localhost:4545` to inspect node status, seeded public keys (secret 
 | `sandbox contracts [name]` | Lists recorded contracts or inspects a contract's WASM hash and interface via `soroban contract info` |
 | `sandbox logs` | Streams or tails `docker logs` for the running `soroban-sandbox-node` container |
 | `sandbox reset` | Stops the local Docker container (if any) and clears `.sandbox/` state (`--dry-run` supported) |
-| `sandbox completion <shell>` | Outputs shell completions for `bash`, `zsh`, or `powershell` |
+| `sandbox completion <shell>` | Outputs shell completions for `bash`, `zsh`, `powershell`, or `fish` |
 
 ---
 

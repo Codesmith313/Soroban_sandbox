@@ -4,6 +4,8 @@ import {
   generateBashCompletion,
   generateZshCompletion,
   generatePowerShellCompletion,
+  generateFishCompletion,
+  COMMAND_NAMES,
   completionCommand,
 } from "../src/commands/completion.js";
 
@@ -21,6 +23,13 @@ test("generateZshCompletion lists every command", () => {
 test("generatePowerShellCompletion lists every command", () => {
   const script = generatePowerShellCompletion(["init", "seed"]);
   assert.match(script, /@\('init', 'seed'\)/);
+});
+
+test("generateFishCompletion has an entry for every command", () => {
+  const lines = generateFishCompletion().split("\n");
+  for (const name of COMMAND_NAMES) {
+    assert.ok(lines.includes(`complete -c sandbox -n __fish_use_subcommand -f -a ${name}`), name);
+  }
 });
 
 test("completionCommand prints the requested shell's script to stdout", () => {
@@ -43,11 +52,11 @@ test("completionCommand errors on an unsupported shell", () => {
   const errors = [];
   console.error = (msg) => errors.push(msg);
   try {
-    completionCommand("fish");
+    completionCommand("tcsh");
   } finally {
     console.error = original;
     process.exitCode = 0; // completionCommand sets exitCode = 1 on failure
   }
   assert.equal(errors.length, 1);
-  assert.match(errors[0], /Unknown shell "fish"/);
+  assert.match(errors[0], /Unknown shell "tcsh"/);
 });

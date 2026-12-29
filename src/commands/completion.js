@@ -51,10 +51,20 @@ Register-ArgumentCompleter -Native -CommandName sandbox -ScriptBlock {
 `;
 }
 
+export function generateFishCompletion(commands = COMMAND_NAMES) {
+  // -f applies only to the first word, so `sandbox deploy` still completes file paths.
+  const entries = commands.map((c) => `complete -c sandbox -n __fish_use_subcommand -f -a ${c}`);
+  return `# sandbox fish completion
+# Install: sandbox completion fish > ~/.config/fish/completions/sandbox.fish
+${entries.join("\n")}
+`;
+}
+
 const GENERATORS = {
   bash: generateBashCompletion,
   zsh: generateZshCompletion,
   powershell: generatePowerShellCompletion,
+  fish: generateFishCompletion,
 };
 
 export function completionCommand(shell) {

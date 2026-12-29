@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `sandbox run` shows how long each step took, and `--json` results include `durationMs` (#76).
 - CI hardening: `lint`, `dashboard` build, Rust `fmt`/`clippy`, `docs.yml`, `security.yml` (`npm audit`, `cargo-audit`, CodeQL), `dependabot.yml`, and `malware-guard.yml` for PR supply-chain protection.
 - Scoped Stellar Wave issue catalog in `ISSUES.md` synced with GitHub issues.
+- `sandbox completion fish` prints a fish completion script (#45).
 
 ### Fixed
 - Dashboard Run button is disabled for a blank scenario path, and `POST /api/run` trims `scenarioPath` and returns `400` when it is blank (#88).

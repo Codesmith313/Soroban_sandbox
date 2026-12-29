@@ -100,7 +100,7 @@ program
 
 program
   .command("completion <shell>")
-  .description("Print a shell completion script (bash, zsh, or powershell)")
+  .description("Print a shell completion script (bash, zsh, powershell, or fish)")
   .action(completionCommand);
 
 program.parse();
