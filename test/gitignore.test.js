@@ -83,3 +83,10 @@ for (const line of [".sandbox", "/.sandbox", "/.sandbox/", ".sandbox/**", ".sand
     });
   });
 }
+
+test("warnIfSandboxDirNotGitignored warns when the .sandbox entry is commented out", async (t) => {
+  await withTmpDir(async (dir) => {
+    fs.writeFileSync(path.join(dir, ".gitignore"), "# .sandbox/\n");
+    assert.equal((await captureWarnings(t, dir)).length, 1);
+  });
+});
