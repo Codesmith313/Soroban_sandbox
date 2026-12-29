@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { isSandboxDirGitignored, warnIfSandboxDirNotGitignored } from "../src/lib/gitignore.js";
+import { createLogger } from "../src/lib/logger.js";
 
 // Runs warnIfSandboxDirNotGitignored with console.warn replaced, and returns
 // the messages it would have printed.
@@ -97,5 +98,17 @@ test("warnIfSandboxDirNotGitignored tells the user what to add and why", async (
     assert.match(message, /"\.sandbox" is not in \.gitignore/);
     assert.match(message, /secret keys/);
     assert.match(message, /add "\.sandbox\/" to your \.gitignore/);
+  });
+});
+
+test("warnIfSandboxDirNotGitignored is not silenced by quiet mode", async (t) => {
+  // init passes --quiet to its logger, which drops warnings, but this one is
+  // security-relevant and goes straight to console.warn on purpose.
+  await withTmpDir(async (dir) => {
+    const warn = t.mock.method(console, "warn", () => {});
+    createLogger({ quiet: true }).warn("routine noise");
+    assert.equal(warn.mock.callCount(), 0);
+    await warnIfSandboxDirNotGitignored(dir);
+    assert.equal(warn.mock.callCount(), 1);
   });
 });
