@@ -116,16 +116,19 @@ export async function runScenario(scenarioPath, { baseDir = process.cwd() } = {}
       ...(step.args || []).flatMap((a) => [`--${a.name}`, String(resolveArgument(a.value))]),
     ];
 
+    const startedAt = performance.now();
+    const elapsedMs = () => Math.round(performance.now() - startedAt);
     try {
       const { stdout } = await run("soroban", args, { silent: true });
+      const durationMs = elapsedMs();
       const actual = stdout.trim();
       if (step.expect !== undefined && !matchesExpectation(actual, step.expect)) {
-        results.push({ label, ok: false, error: `expected "${step.expect}", got "${actual}"`, actual });
+        results.push({ label, ok: false, error: `expected "${step.expect}", got "${actual}"`, actual, durationMs });
       } else {
-        results.push({ label, ok: true, output: actual });
+        results.push({ label, ok: true, output: actual, durationMs });
       }
     } catch (err) {
-      results.push({ label, ok: false, error: err.message });
+      results.push({ label, ok: false, error: err.message, durationMs: elapsedMs() });
     }
   }
 

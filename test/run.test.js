@@ -78,8 +78,11 @@ test("runCommand --quiet prints only [FAIL] lines", async (t) => {
 test("runCommand --json prints one JSON document and exits 0 when every step passes", async (t) => {
   const { stdout, stderr, exitCode } = await runSteps(t, [PASSING_STEP], { json: true });
   assert.equal(stdout.length, 1);
-  assert.deepEqual(JSON.parse(stdout[0]), {
-    results: [{ label: "balance is 100", ok: true, output: "100" }],
+  const outcome = JSON.parse(stdout[0]);
+  const { durationMs } = outcome.results[0];
+  assert.equal(typeof durationMs, "number");
+  assert.deepEqual(outcome, {
+    results: [{ label: "balance is 100", ok: true, output: "100", durationMs }],
     passed: 1,
     failed: 0,
   });
