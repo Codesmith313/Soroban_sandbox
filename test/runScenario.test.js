@@ -113,3 +113,10 @@ test(
     }
   }
 );
+
+test("matchesExpectation matches boolean expectations, including false", () => {
+  assert.equal(matchesExpectation("false", false), true);
+  assert.equal(matchesExpectation("true", true), true);
+  assert.equal(matchesExpectation("true", false), false);
+  assert.equal(matchesExpectation("false", true), false);
+});
