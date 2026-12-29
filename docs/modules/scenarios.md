@@ -13,6 +13,7 @@
 - **Schema validation**: `Ajv({ allErrors: true, allowUnionTypes: true })` validates configs and scenarios before any network or CLI invocation.
 - **Preflight reference checks**: `validateScenarioReferences` scans every step before executing step 1, reporting all unknown `contract` aliases, unknown `as` accounts, and unknown `{ "account": "<name>" }` argument references at once.
 - **Invocation & assertions**: Each step resolves `{ account }` values to the seeded `publicKey`, invokes `soroban contract invoke --id ... --source <secret> --rpc-url ... --network-passphrase ... -- <method> [--arg value]`, and checks `expect` using `matchesExpectation` (which unwraps JSON-quoted return values such as `"100"`).
+- **Step timing**: each result has a numeric `durationMs`, the time its `soroban contract invoke` took. `sandbox run` prints it next to the step, and `--json` includes it.
 - **CI exit code**: `runCommand` sets `process.exitCode = 1` if any step fails or throws.
 
 ## Testing
