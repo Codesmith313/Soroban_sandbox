@@ -43,7 +43,9 @@ async function runSteps(t, steps, options, { running = true } = {}) {
 
     await runCommand("scenario.json", options);
 
-    return { stdout, stderr, exitCode: process.exitCode };
+    // Durations vary between runs, so print them all as (Nms).
+    const steady = (lines) => lines.map((line) => line.replace(/\(\d+ms\)/, "(Nms)"));
+    return { stdout: steady(stdout), stderr: steady(stderr), exitCode: process.exitCode };
   } finally {
     logMock.mock.restore();
     errorMock.mock.restore();
@@ -56,22 +58,22 @@ async function runSteps(t, steps, options, { running = true } = {}) {
 
 test("runCommand prints [PASS] lines and a summary, leaving the exit code alone when every step passes", async (t) => {
   const { stdout, stderr, exitCode } = await runSteps(t, [PASSING_STEP]);
-  assert.deepEqual(stdout, ["[PASS] balance is 100", "\n1 tests passed, 0 tests failed"]);
+  assert.deepEqual(stdout, ["[PASS] balance is 100 (Nms)", "\n1 tests passed, 0 tests failed"]);
   assert.deepEqual(stderr, []);
   assert.equal(exitCode, 0);
 });
 
 test("runCommand prints [FAIL] with the reason and exits 1 when a step fails", async (t) => {
   const { stdout, stderr, exitCode } = await runSteps(t, [PASSING_STEP, FAILING_STEP]);
-  assert.deepEqual(stdout, ["[PASS] balance is 100", "\n1 tests passed, 1 tests failed"]);
-  assert.deepEqual(stderr, ['[FAIL] balance is 200: expected "200", got "100"']);
+  assert.deepEqual(stdout, ["[PASS] balance is 100 (Nms)", "\n1 tests passed, 1 tests failed"]);
+  assert.deepEqual(stderr, ['[FAIL] balance is 200 (Nms): expected "200", got "100"']);
   assert.equal(exitCode, 1);
 });
 
 test("runCommand --quiet prints only [FAIL] lines", async (t) => {
   const { stdout, stderr, exitCode } = await runSteps(t, [PASSING_STEP, FAILING_STEP], { quiet: true });
   assert.deepEqual(stdout, []);
-  assert.deepEqual(stderr, ['[FAIL] balance is 200: expected "200", got "100"']);
+  assert.deepEqual(stderr, ['[FAIL] balance is 200 (Nms): expected "200", got "100"']);
   assert.equal(exitCode, 1);
 });
 

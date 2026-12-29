@@ -21,9 +21,9 @@ export async function runCommand(scenarioPath, options = {}) {
   } else {
     for (const r of outcome.results) {
       if (r.ok) {
-        log.info(`[PASS] ${r.label}`);
+        log.info(`[PASS] ${r.label} (${r.durationMs}ms)`);
       } else {
-        log.error(`[FAIL] ${r.label}: ${r.error}`);
+        log.error(`[FAIL] ${r.label} (${r.durationMs}ms): ${r.error}`);
       }
     }
     log.info(`\n${outcome.passed} tests passed, ${outcome.failed} tests failed`);
