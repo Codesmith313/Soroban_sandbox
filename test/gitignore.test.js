@@ -67,3 +67,10 @@ test("warnIfSandboxDirNotGitignored warns when .gitignore doesn't mention .sandb
     assert.equal((await captureWarnings(t, dir)).length, 1);
   });
 });
+
+test("warnIfSandboxDirNotGitignored stays silent when .sandbox/ is ignored", async (t) => {
+  await withTmpDir(async (dir) => {
+    fs.writeFileSync(path.join(dir, ".gitignore"), "node_modules/\n.sandbox/\n");
+    assert.deepEqual(await captureWarnings(t, dir), []);
+  });
+});
