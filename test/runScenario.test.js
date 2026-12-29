@@ -153,3 +153,8 @@ test("matchesExpectation still matches quoted large integers and -0", () => {
   assert.equal(matchesExpectation('"12345678901234567890"', "12345678901234567890"), true);
   assert.equal(matchesExpectation("-0", 0), true);
 });
+
+test("matchesExpectation matches a null expectation against void output", () => {
+  assert.equal(matchesExpectation("null", null), true);
+  assert.equal(matchesExpectation("0", null), false);
+});
