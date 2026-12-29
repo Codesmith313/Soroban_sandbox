@@ -41,6 +41,10 @@ export function validateScenarioReferences(steps, accounts, contracts) {
  * literal `actual !== String(expect)` never matches even when the value is
  * right. Unwraps one layer of JSON encoding before comparing, falling back
  * to a plain string compare for output that isn't JSON at all.
+ *
+ * Falsy expectations are compared like any other value: `false` matches
+ * `false`, `0` matches `0` (and `-0`), and neither matches the other. Integers
+ * are compared exactly, so u64/i128 values above 2^53 work.
  */
 export function matchesExpectation(actual, expect) {
   let normalized = actual;
