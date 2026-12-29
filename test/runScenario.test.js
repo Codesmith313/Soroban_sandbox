@@ -134,3 +134,10 @@ test("matchesExpectation does not treat 0, false and other values as equal", () 
   assert.equal(matchesExpectation("false", 0), false);
   assert.equal(matchesExpectation('""', 0), false);
 });
+
+test("matchesExpectation matches negative numbers by sign", () => {
+  assert.equal(matchesExpectation("-5", -5), true);
+  assert.equal(matchesExpectation('"-5"', "-5"), true);
+  assert.equal(matchesExpectation("-5", 5), false);
+  assert.equal(matchesExpectation("5", -5), false);
+});
