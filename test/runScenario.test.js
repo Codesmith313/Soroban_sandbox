@@ -148,3 +148,8 @@ test("matchesExpectation compares large unquoted integers without losing precisi
   assert.equal(matchesExpectation("12345678901234567890", "12345678901234567891"), false);
   assert.equal(matchesExpectation("-170141183460469231731687303715884105728", "-170141183460469231731687303715884105728"), true);
 });
+
+test("matchesExpectation still matches quoted large integers and -0", () => {
+  assert.equal(matchesExpectation('"12345678901234567890"', "12345678901234567890"), true);
+  assert.equal(matchesExpectation("-0", 0), true);
+});
