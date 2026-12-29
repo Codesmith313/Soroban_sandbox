@@ -49,6 +49,13 @@ export function matchesExpectation(actual, expect) {
   } catch {
     // Not JSON-encoded; compare the raw string as-is.
   }
+  // JSON.parse turns a bare integer into a double, so u64/i128 values above
+  // 2^53 would lose digits and stop matching themselves. Compare integers
+  // exactly as text instead.
+  const integer = /^-?\d+$/;
+  if (typeof normalized === "number" && integer.test(actual.trim()) && integer.test(String(expect).trim())) {
+    return BigInt(actual.trim()) === BigInt(String(expect).trim());
+  }
   return String(normalized) === String(expect);
 }
 

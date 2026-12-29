@@ -141,3 +141,10 @@ test("matchesExpectation matches negative numbers by sign", () => {
   assert.equal(matchesExpectation("-5", 5), false);
   assert.equal(matchesExpectation("5", -5), false);
 });
+
+test("matchesExpectation compares large unquoted integers without losing precision", () => {
+  // Above 2^53: JSON.parse alone would round both to 12345678901234567000.
+  assert.equal(matchesExpectation("12345678901234567890", "12345678901234567890"), true);
+  assert.equal(matchesExpectation("12345678901234567890", "12345678901234567891"), false);
+  assert.equal(matchesExpectation("-170141183460469231731687303715884105728", "-170141183460469231731687303715884105728"), true);
+});
