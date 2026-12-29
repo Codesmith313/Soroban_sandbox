@@ -18,6 +18,7 @@
 - **Shutdown safety**: `registerShutdownHandler` tracks `SIGINT` and `SIGTERM`, terminates active child processes (such as streaming `docker logs -f`) via `killActiveChildren`, and exits with `130` or `143` (or `1` on repeated signal).
 - **Secret redaction**: `shell.js` masks `S[A-Z2-7]{55}` keys and values after `--source`, `--source-account`, and `--secret-key` flags before throwing command failure errors.
 - **Remote vs local networks**: `initCommand` rejects unknown `--network` values before mutating `.sandbox/state.json`. For `testnet`/`futurenet`, it sets `containerName: null` and skips Docker.
+- **`.sandbox` gitignore warning**: after `init`, `warnIfSandboxDirNotGitignored` prints one warning through `console.warn` unless `.gitignore` has `.sandbox`, `.sandbox/`, `/.sandbox`, `/.sandbox/`, `.sandbox/*` or `.sandbox/**` (commented lines don't count). It deliberately bypasses `--quiet`, because the directory holds funded secret keys. Both branches are covered in `test/gitignore.test.js`.
 
 ## Testing
 
