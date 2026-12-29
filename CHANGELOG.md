@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 - Five-module project structure (`module:cli-core`, `module:seed-deploy`, `module:scenarios`, `module:dashboard`, `module:contracts-dx`) with GitHub issue/PR auto-labeling.
+- Unit tests for `warnIfSandboxDirNotGitignored`: it warns with no `.gitignore`, a `.gitignore` without `.sandbox` or a commented-out entry, stays silent for every accepted pattern, and is not silenced by `--quiet`.
 - Contributor tooling: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`, `.devcontainer/devcontainer.json`.
 - Documentation suite under `docs/` covering installation, configuration, architecture, troubleshooting, and per-module references, validated via `scripts/check-doc-links.mjs`.
 - CI hardening: `lint`, `dashboard` build, Rust `fmt`/`clippy`, `docs.yml`, `security.yml` (`npm audit`, `cargo-audit`, CodeQL), `dependabot.yml`, and `malware-guard.yml` for PR supply-chain protection.
